@@ -12,11 +12,36 @@ Registro público de brechas de seguridad y exposición de datos personales en E
 - **Estadísticas:** los informes mensuales de la Agencia Española de Protección de Datos (AEPD), con descarga en CSV y JSON.
 - **Avisos privados:** un formulario que cifra el mensaje en el navegador y funciona sin nombre ni correo.
 
+## MCP
+
+La herramienta `search_breaches` permite consultar el registro público de brechas.es. Busca por empresa u organismo, fecha del aviso, nivel de riesgo o datos afectados y devuelve las fichas con sus fuentes.
+
+### Codex
+
+```bash
+codex mcp add brechas-es --url https://brechas.es/mcp
+```
+
+### Claude Code
+
+```bash
+claude mcp add --transport http brechas-es https://brechas.es/mcp
+```
+
 ## Colaborar
 
 Puedes abrir una propuesta de cambio con una corrección, una mejora o un incidente **ya público**. Incluye la fuente. Las incidencias y las propuestas de cambio de GitHub son públicas. Para información confidencial consulta [SECURITY.md](.github/SECURITY.md).
 
 Para instalar el proyecto, añadir un incidente o actualizar las estadísticas, sigue [DEVELOPMENT.md](DEVELOPMENT.md).
+
+### Desarrollar el MCP
+
+Ejecuta `pnpm install` en la raíz del proyecto. `pnpm test:mcp` prueba ambos transportes con datos de prueba y `pnpm check` comprueba los tipos.
+
+- **Local por `stdio`.** `pnpm mcp` inicia el servidor y consulta el registro público de brechas.es.
+- **Local por HTTP.** Inicializa D1 con `pnpm datos` y ejecuta `pnpm dev` para probar `http://localhost:4321/mcp`. Este modo requiere las migraciones locales. [Preparar D1](DEVELOPMENT.md#puesta-en-marcha)
+
+La herramienta se registra en `mcp/server.ts` y la ruta HTTP se define en `src/pages/mcp.ts`.
 
 ## Licencia
 

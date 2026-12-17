@@ -33,7 +33,14 @@ function entregar(respuesta: Response, { pathname }: URL) {
 }
 
 export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }, next) => {
-  if (isPrerendered || !import.meta.env.PROD || url.pathname.startsWith('/api/')) return next()
+  if (
+    isPrerendered ||
+    !import.meta.env.PROD ||
+    url.pathname.startsWith('/api/') ||
+    /^\/mcp\/?$/.test(url.pathname)
+  ) {
+    return next()
+  }
   if (
     /^\/(brecha|empresa)\/[a-z0-9-]+$/.test(url.pathname) ||
     /^\/(avisar|criterios|estadisticas|manifiesto)$/.test(url.pathname)

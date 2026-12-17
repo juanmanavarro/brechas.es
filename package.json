@@ -14,20 +14,25 @@
     "avisos": "node scripts/avisos.mjs",
     "correo": "node scripts/correo.mjs",
     "informes": "node scripts/informes.mjs",
+    "mcp": "node mcp/stdio.ts",
     "test": "node scripts/verificar.mjs",
+    "test:mcp": "node --test --test-isolation=none mcp/*.test.ts",
     "build:ci": "pnpm test && pnpm check && cf build",
     "deploy:ci": "cf deploy --prebuilt"
   },
   "dependencies": {
     "@astrojs/cloudflare": "15.0.0",
     "@cloudflare/vite-plugin": "2.0.3",
-    "astro": "7.5.1"
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "astro": "7.5.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@astrojs/check": "latest",
     "@cloudflare/workers-types": "latest",
     "@napi-rs/canvas": "1.2.1",
     "cf": "1.1.0",
+    "cheerio": "1.2.0",
     "typescript": "^6.0.0"
   },
   "license": "MIT"

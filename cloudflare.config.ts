@@ -9,7 +9,7 @@ export default defineConfig({
     workersDev: config.workersDevTemporal === true,
     previewUrls: false,
     observability: { enabled: false },
-    assets: { runWorkerFirst: ['/api/*'] },
+    assets: { runWorkerFirst: ['/api/*', '/mcp', '/mcp/'] },
     env: {
       ASSETS: bindings.assets(),
       DB: bindings.d1({ id: config.baseDatos }),
