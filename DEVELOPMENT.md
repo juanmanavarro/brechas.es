@@ -36,7 +36,9 @@ Bot Fight Mode de Cloudflare añade a las páginas un script antibots de 25 KB. 
 
 `/mcp` permite consultar el registro desde un asistente con la herramienta `search_breaches`. La ruta `src/pages/mcp.ts` implementa el protocolo sin dependencias ni sesiones y `src/data/mcp.ts` define la herramienta y hace la búsqueda. Para probarlo en local, ejecuta `pnpm dev` y conéctate a `http://localhost:4321/mcp`.
 
-Cada petición lleva un solo mensaje y cada IP puede enviar 30 por minuto. El límite es independiente del formulario de avisos. El listado se guarda cinco minutos en la caché y las fichas de cada búsqueda se leen en una sola consulta.
+Admite todas las versiones del protocolo: la 2026-07-28, en la que cada petición declara su versión, y las anteriores, que empiezan con `initialize`. No admite el antiguo transporte HTTP+SSE, sustituido en 2025. Cualquier web puede consultarlo, porque los datos son públicos y no hay credenciales.
+
+Cada IP puede hacer 30 búsquedas por minuto, con un límite independiente del formulario de avisos. El listado se guarda cinco minutos en la caché y las fichas de cada búsqueda se leen en una sola consulta.
 
 ## Añadir un incidente
 
