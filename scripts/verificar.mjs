@@ -134,6 +134,14 @@ if (host) {
   assert.equal(sitemap.status, 200)
   const urls = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url)
   assert.deepEqual(urls.sort(), paginas.map((path) => site + path).sort())
+  const rss = await pedir('/rss.xml')
+  assert.equal(rss.status, 200)
+  assert.match(rss.headers.get('content-type') ?? '', /application\/rss\+xml/)
+  const rssText = await rss.text()
+  assert(rssText.includes('<rss'), '/rss.xml should contain <rss')
+  assert(rssText.includes('application/rss+xml'), '/rss.xml should declare atom:link type')
+  const rssItems = [...rssText.matchAll(/<item>/g)].length
+  assert.equal(rssItems, Math.min(20, brechas.length), 'RSS item count')
   const image = await pedir('/registro.png')
   assert.equal(image.headers.get('content-type'), 'image/png')
   await image.body.cancel()
@@ -162,6 +170,7 @@ if (host) {
     assert(html.includes('lang="es"'), path)
     assert.equal(contar(html, /<h1\b/g), 1, path)
     assert(html.includes(`rel="canonical" href="${site + path}"`), path)
+    assert(html.includes('rel="alternate" type="application/rss+xml"'), 'RSS discovery link in ' + path)
     assert(html.includes(`property="og:url" content="${site + path}"`), path)
     const imagen = path === '/' ? '/registro.png' : '/og' + path.slice(0, -1) + '.png'
     assert(html.includes(`property="og:image" content="${site + imagen}"`), path)

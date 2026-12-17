@@ -36,6 +36,15 @@ export async function masGraves() {
   return results
 }
 
+export async function recientesPorRevision(cantidad: number) {
+  const { results } = await env.DB.prepare(
+    `SELECT ${columnas}, b.revision FROM ${tablas} ORDER BY b.revision DESC, b.fecha DESC, b.empresa LIMIT ?`,
+  )
+    .bind(cantidad)
+    .all<Resumen & { revision: string }>()
+  return results
+}
+
 export async function anios() {
   const { results } = await env.DB.prepare(
     'SELECT DISTINCT substr(fecha, 1, 4) anio FROM brechas ORDER BY anio DESC',
