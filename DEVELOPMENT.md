@@ -32,6 +32,12 @@ Para que pesen menos, la serif solo conserva los ejes de peso (400–700) y de t
 
 Bot Fight Mode de Cloudflare añade a las páginas un script antibots de 25 KB. `src/middleware.ts` solo lo permite en `/avisar/`. En el resto lo bloquea la política de seguridad, y la consola del navegador muestra ese aviso.
 
+## Servidor MCP
+
+`/mcp` permite consultar el registro desde un asistente con la herramienta `search_breaches`. La ruta `src/pages/mcp.ts` implementa el protocolo sin dependencias ni sesiones y `src/data/mcp.ts` define la herramienta y hace la búsqueda. Para probarlo en local, ejecuta `pnpm dev` y conéctate a `http://localhost:4321/mcp`.
+
+Cada petición lleva un solo mensaje y cada IP puede enviar 100 por minuto. El límite es independiente del formulario de avisos. El listado se guarda cinco minutos en la caché y las fichas de cada búsqueda se leen en una sola consulta.
+
 ## Añadir un incidente
 
 1. Contrasta el aviso con información pública. No copies el mensaje recibido, datos de víctimas ni identificadores de informantes.

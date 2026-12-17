@@ -34,15 +34,6 @@ Puedes abrir una propuesta de cambio con una corrección, una mejora o un incide
 
 Para instalar el proyecto, añadir un incidente o actualizar las estadísticas, sigue [DEVELOPMENT.md](DEVELOPMENT.md).
 
-### Desarrollar el MCP
-
-Ejecuta `pnpm install` en la raíz del proyecto. `pnpm test:mcp` prueba ambos transportes con datos de prueba y `pnpm check` comprueba los tipos.
-
-- **Local por `stdio`.** `pnpm mcp` inicia el servidor y consulta el registro público de brechas.es.
-- **Local por HTTP.** Inicializa D1 con `pnpm datos` y ejecuta `pnpm dev` para probar `http://localhost:4321/mcp`. Este modo requiere las migraciones locales. [Preparar D1](DEVELOPMENT.md#puesta-en-marcha)
-
-La herramienta se registra en `mcp/server.ts` y la ruta HTTP se define en `src/pages/mcp.ts`.
-
 ## Licencia
 
 El código se distribuye bajo la [licencia MIT](LICENSE). Los nombres y logotipos de las empresas pertenecen a sus titulares y se utilizan para identificar las fichas del registro.

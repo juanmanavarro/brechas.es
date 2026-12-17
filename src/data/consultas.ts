@@ -5,7 +5,7 @@ import { graves, type Brecha, type Empresa, type Resumen, type Distintivos } fro
 const distintivos = 'e.ibex35, e.gran_empresa, e.publica, e.participacion_publica'
 const columnas = `b.empresa, e.nombre, ${distintivos}, b.fecha, b.riesgo, b.resumen, b.titulo, b.datos, b.revisar`
 const tablas = 'brechas b JOIN empresas e ON e.id = b.empresa'
-const normalizar = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
+export const normalizar = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
 
 export async function totales() {
   const fila = await env.DB.prepare(
@@ -102,6 +102,22 @@ export async function ficha(slug: string) {
     } as Brecha,
     total: total.results[0].total as number,
   }
+}
+
+/** Varias fichas completas en una sola consulta, en el orden pedido. */
+export async function fichas(casos: Pick<Resumen, 'empresa' | 'fecha'>[]) {
+  const { results } = await env.DB.prepare(
+    `SELECT b.*, e.nombre, ${distintivos},
+       (SELECT json_group_array(json_array(f.titulo, f.url) ORDER BY f.orden)
+        FROM fuentes f WHERE f.empresa = b.empresa AND f.fecha = b.fecha) fuentes
+     FROM json_each(?) caso
+       JOIN brechas b ON b.empresa = caso.value ->> 0 AND b.fecha = caso.value ->> 1
+       JOIN empresas e ON e.id = b.empresa
+     ORDER BY caso.key`,
+  )
+    .bind(JSON.stringify(casos.map((b) => [b.empresa, b.fecha])))
+    .all<Omit<Brecha, 'fuentes'> & { fuentes: string }>()
+  return results.map((b): Brecha => ({ ...b, fuentes: JSON.parse(b.fuentes) }))
 }
 
 export async function historial(id: string) {

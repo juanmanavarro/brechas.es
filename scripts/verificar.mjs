@@ -253,5 +253,62 @@ if (host) {
   assert(busqueda.includes('noindex') && contar(busqueda, /href="\/brecha\//g) > 0)
   for (const path of ['/brechas/nada/', '/brecha/nada-2026-01-01/', '/empresa/nada/'])
     assert.equal((await pedir(path)).status, 404, path)
+
+  // Servidor MCP: la búsqueda se compara con el registro.
+  const mcp = (cuerpo, headers) =>
+    fetch(new URL('/mcp', host), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...headers },
+      body: JSON.stringify(cuerpo),
+    })
+  const llamar = async (method, params) =>
+    (await (await mcp({ jsonrpc: '2.0', id: 1, method, params })).json()).result
+  const buscar = (argumentos) => llamar('tools/call', { name: 'search_breaches', arguments: argumentos })
+
+  const { tools } = await llamar('tools/list')
+  assert.deepEqual(
+    tools.map((tool) => tool.name),
+    ['search_breaches'],
+  )
+  const [ultima] = brechas
+  const { structuredContent: ficha } = await buscar({
+    company: ultima.nombre.toUpperCase(),
+    dateFrom: ultima.fecha,
+    dateTo: ultima.fecha,
+  })
+  const [aviso] = ficha.notices
+  assert.equal(aviso.url, `${site}/brecha/${slug(ultima)}/`)
+  assert.equal(aviso.whatHappened, ultima.hechos)
+  assert.equal(aviso.scopePending, !!ultima.revisar)
+  assert.deepEqual(
+    aviso.sources.map((fuente) => fuente.url),
+    fuentes.filter((fuente) => slug(fuente) === slug(ultima)).map((fuente) => fuente.url),
+  )
+  const altas = brechas.filter((b) => b.riesgo === 'Alto')
+  const { structuredContent: segunda } = await buscar({ risk: 'high', limit: 3, offset: 3 })
+  assert.deepEqual(
+    segunda.notices.map((b) => b.url),
+    altas.slice(3, 6).map((b) => `${site}/brecha/${slug(b)}/`),
+  )
+  assert.equal(segunda.nextOffset, altas.length > 6 ? 6 : null)
+  // La búsqueda no distingue las tildes.
+  const [conTilde, sinTilde] = await Promise.all(
+    ['teléfono', 'telefono'].map((affectedData) => buscar({ affectedData })),
+  )
+  assert(conTilde.structuredContent.notices.length > 0)
+  assert.deepEqual(conTilde, sinTilde)
+  for (const argumentos of [
+    { dateFrom: '2026-02-30' },
+    { dateFrom: '2026-05-01', dateTo: '2026-04-01' },
+    { company: '\u0301' },
+    { limit: 21 },
+    { riesgo: 'Alto' },
+  ])
+    assert((await buscar(argumentos)).isError, JSON.stringify(argumentos))
+  const ping = { jsonrpc: '2.0', id: 1, method: 'ping' }
+  assert.equal((await mcp([ping, ping])).status, 400, 'Lote de mensajes en /mcp')
+  assert.equal((await mcp(ping, { Origin: 'https://example.org' })).status, 403, 'Origen ajeno en /mcp')
+  assert.equal((await mcp({ jsonrpc: '2.0', method: 'notifications/initialized' })).status, 202)
+  assert.equal((await pedir('/mcp')).status, 405)
   console.log(paginas.length + ' páginas verificadas en ' + host)
 }
